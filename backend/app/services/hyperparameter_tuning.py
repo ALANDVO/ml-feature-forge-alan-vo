@@ -295,6 +295,12 @@ def compute_feature_importance_shap(
 
     Returns dict mapping feature name -> mean |SHAP value|.
     """
+    # Resolve model_type: default to "auto" for shap to auto-detect,
+    # but fall back to sensible defaults if auto-detection fails.
+    if model_type == "auto":
+        # LightGBM and XGBoost have specific shap model types
+        model_type = None  # let shap auto-detect
+
     try:
         explainer = shap.Explainer(model, X, feature_names=feature_names, model_type=model_type)
         shap_values = explainer(X)
@@ -304,14 +310,20 @@ def compute_feature_importance_shap(
             feature_names = [f"feat_{i}" for i in range(X.shape[1])]
 
         importance_dict: Dict[str, float] = {}
+        sv = shap_values.values
+        # Handle both 1D (regression) and 2D (classification) SHAP value arrays
+        if sv.ndim == 2:
+            # 2D: mean across samples for each feature
+            av = np.mean(np.abs(sv), axis=0)
+        elif sv.ndim == 1:
+            # 1D: already per-feature (rare, for simple models)
+            av = np.abs(sv)
+        else:
+            # Fallback: compute per-feature available values
+            av = np.abs(sv) if sv.size > 0 else np.array([])
         for i, fname in enumerate(feature_names):
-            if i < shap_values.shape[1]:
-                sv = shap_values.values
-                if sv.ndim == 2:
-                    av = np.mean(np.abs(sv), axis=0)
-                else:
-                    av = np.abs(sv)
-                importance_dict[fname] = float(np.mean(av))
+            if i < sv.shape[1] if sv.ndim == 2 else i < len(av):
+                importance_dict[fname] = float(np.mean(av[i])) if sv.ndim == 2 else float(np.mean(av))
             else:
                 importance_dict[fname] = 0.0
 
