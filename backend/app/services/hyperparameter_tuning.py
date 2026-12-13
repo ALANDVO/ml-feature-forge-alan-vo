@@ -38,11 +38,15 @@ warnings.filterwarnings("ignore", category=UserWarning)
 # ---------------------------------------------------------------------------
 
 def _safe_roc_auc(y_true: np.ndarray, y_prob: np.ndarray) -> float:
-    """Compute ROC AUC, returning 0.5 (random) if only one class present."""
+    """Compute ROC AUC, returning 0.5 (random) if only one class present or score is undefined."""
     try:
-        return float(roc_auc_score(y_true, y_prob))
-    except (ValueError, Exception):
+        score = float(roc_auc_score(y_true, y_prob))
+    except Exception:
         return 0.5
+    # roc_auc_score returns nan (not raises) when only one class is present in y_true
+    if not np.isfinite(score):
+        return 0.5
+    return score
 
 
 def _safe_rmse(y_true: np.ndarray, y_pred: np.ndarray) -> float:
