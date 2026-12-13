@@ -3,6 +3,7 @@
 import numpy as np
 
 from backend.app.services.hyperparameter_tuning import (
+    _safe_roc_auc,
     train_lightgbm_cv_roc_auc,
     train_lightgbm_cv_rmse,
     train_xgboost_cv_roc_auc,
@@ -132,3 +133,34 @@ if __name__ == "__main__":
     test_run_evaluation_pipeline_classification()
     test_run_evaluation_pipeline_regression()
     print("\nAll targeted tests passed!")
+
+# Edge case tests for _safe_roc_auc
+
+
+def test_safe_roc_auc_single_class():
+    """_safe_roc_auc should return 0.5 when only one class present in y_true."""
+    rng = np.random.RandomState(42)
+    # All y are the same class (1)
+    y = np.ones(100)
+    # Predicted probabilities all 0.7
+    y_prob = np.full(100, 0.7)
+
+    result = _safe_roc_auc(y, y_prob)
+    assert result == 0.5, f"Expected 0.5 for single-class y, got {result}"
+
+
+def test_safe_roc_auc_multi_class():
+    """_safe_roc_auc should compute normally when multiple classes present."""
+    rng = np.random.RandomState(42)
+    y = (rng.randn(100) > 0).astype(int)  # 50/50 split
+    y_prob = np.random.RandomState(42).rand(100)
+
+    result = _safe_roc_auc(y, y_prob)
+    # Should be a valid AUC score
+    assert 0.0 <= result <= 1.0, f"AUC should be in [0,1], got {result}"
+
+
+if __name__ == "__main__":
+    test_safe_roc_auc_single_class()
+    test_safe_roc_auc_multi_class()
+    print("All _safe_roc_auc edge case tests passed!")
