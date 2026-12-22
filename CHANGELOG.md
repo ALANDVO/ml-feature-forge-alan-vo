@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.11.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## [1.10.1] - 2026-12-22
+### Added
+- `test_run_evaluation_pipeline_xgboost_regression` test validating XGBoost regression through the full `run_evaluation_pipeline` API, producing valid RMSE and SHAP importance values.
+
+# Changelog
+
 ## 1.10.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
