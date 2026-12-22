@@ -164,3 +164,36 @@ if __name__ == "__main__":
     test_safe_roc_auc_single_class()
     test_safe_roc_auc_multi_class()
     print("All _safe_roc_auc edge case tests passed!")
+
+
+def test_run_evaluation_pipeline_xgboost_regression():
+    """Full pipeline: XGBoost regression.
+    
+    Validates that run_evaluation_pipeline works with XGBoost for regression tasks,
+    producing valid RMSE and SHAP importance values.
+    """
+    rng = np.random.RandomState(42)
+    X = rng.randn(200, 5)
+    y = 3.0 * X[:, 0] + 2.0 * X[:, 1] + rng.randn(200) * 0.5
+
+    result = run_evaluation_pipeline(
+        X, y, task="regression", model_type="xgboost", n_folds=3, seed=42
+    )
+    assert "rmse" in result, "Missing rmse in result"
+    assert not np.isnan(result["rmse"]), f"RMSE is NaN: {result['rmse']}"
+    assert result["rmse"] > 0, f"RMSE should be positive: {result['rmse']}"
+    assert "shap_importance" in result, "Missing shap_importance in result"
+    assert len(result["shap_importance"]) > 0, "SHAP importance should not be empty"
+    print(f"  run_evaluation_pipeline (reg, xgb): {result}")
+
+
+if __name__ == "__main__":
+    test_lightgbm_cv_roc_auc()
+    test_lightgbm_cv_rmse()
+    test_xgboost_cv_roc_auc()
+    test_xgboost_cv_rmse()
+    test_compute_shap_importance()
+    test_run_evaluation_pipeline_classification()
+    test_run_evaluation_pipeline_regression()
+    test_run_evaluation_pipeline_xgboost_regression()
+    print("\nAll targeted tests passed!")
