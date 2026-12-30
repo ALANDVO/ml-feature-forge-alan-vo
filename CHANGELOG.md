@@ -1,8 +1,34 @@
 # Changelog
 
-## 1.11.0 — work-in-progress checkpoint
+## 1.12.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.11.1 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## [1.11.0] - 2026-12-30
+### Added
+- `automated-hyperparameter-tuning`: Automated Downstream Model Cross-Validation and Feature Ablation
+  - `train_lightgbm_cv_roc_auc`: LightGBM cross-validated ROC-AUC for binary classification
+  - `train_lightgbm_cv_rmse`: LightGBM cross-validated RMSE for regression
+  - `train_xgboost_cv_roc_auc`: XGBoost cross-validated ROC-AUC for binary classification
+  - `train_xgboost_cv_rmse`: XGBoost cross-validated RMSE for regression
+  - `compute_feature_importance_shap`: SHAP-based feature importance computation
+  - `run_evaluation_pipeline`: Full evaluation pipeline for classification and regression
+  - `_safe_roc_auc`: Safe ROC AUC computation with single-class guard
+  - `_safe_rmse`: Safe RMSE computation with NaN guard
+- `test_lightgbm_cv_roc_auc`: LightGBM CV ROC-AUC on synthetic binary dataset
+- `test_lightgbm_cv_rmse`: LightGBM CV RMSE on synthetic regression dataset
+- `test_xgboost_cv_roc_auc`: XGBoost CV ROC-AUC on synthetic binary dataset
+- `test_xgboost_cv_rmse`: XGBoost CV RMSE on synthetic regression dataset
+- `test_compute_shap_importance`: SHAP feature importance computation test
+- `test_run_evaluation_pipeline_classification`: Full pipeline classification test
+- `test_run_evaluation_pipeline_regression`: Full pipeline regression test
+- `test_safe_roc_auc_single_class`: Edge case test for single-class y_true
+- `test_safe_roc_auc_multi_class`: Edge case test for multi-class y_true
+- `test_run_evaluation_pipeline_xgboost_regression`: XGBoost regression full pipeline test
 
 ## [1.10.1] - 2026-12-22
 ### Added
@@ -35,10 +61,6 @@ Partial code published for continued development. Known issues: STATUS.md.
 Partial code published for continued development. Known issues: STATUS.md.
 
 ## 1.4.0 — work-in-progress checkpoint
-
-Partial code published for continued development. Known issues: STATUS.md.
-
-## 1.3.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
 
